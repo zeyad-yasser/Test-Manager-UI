@@ -1,0 +1,163 @@
+<!-- test-runner.component.html -->
+<div class="min-h-screen bg-gradient p-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="card mb-8">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-800 mb-2">Test Runner</h1>
+          <p class="text-slate-600">Select and execute test scenarios</p>
+        </div>
+        <button 
+          routerLink="/scenarios"
+          class="btn btn-secondary">
+          ← Back to Scenarios
+        </button>
+      </div>
+
+      <!-- Selection Controls -->
+      <div class="flex gap-3 mb-6">
+        <button 
+          (click)="selectAll()"
+          [disabled]="isRunning"
+          class="btn btn-secondary">
+          ✓ Select All
+        </button>
+        <button 
+          (click)="deselectAll()"
+          [disabled]="isRunning"
+          class="btn btn-secondary">
+          ✗ Deselect All
+        </button>
+        <div class="flex-grow"></div>
+        <button 
+          (click)="runSelectedTests()"
+          [disabled]="isRunning || selectedScenarios.size === 0"
+          class="btn btn-success">
+          <span *ngIf="!isRunning">▶️ Run Selected Tests ({{ selectedScenarios.size }})</span>
+          <span *ngIf="isRunning">⏳ Running...</span>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div *ngIf="isRunning" class="mb-6">
+        <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+          <div 
+            class="bg-blue-600 h-full transition-all duration-300 flex items-center justify-center text-white text-xs font-semibold"
+            [style.width.%]="getProgressPercentage()">
+            {{ getProgressPercentage() }}%
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mt-2">
+          Running test {{ currentTestIndex + 1 }} of {{ selectedScenarios.size }}
+        </p>
+      </div>
+
+      <!-- Summary Card -->
+      <div *ngIf="summary" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="stat-card bg-blue-50 border-blue-200">
+          <div class="stat-value text-blue-700">{{ summary.totalTests }}</div>
+          <div class="stat-label text-blue-600">Total Tests</div>
+        </div>
+        <div class="stat-card bg-green-50 border-green-200">
+          <div class="stat-value text-green-700">{{ summary.passed }}</div>
+          <div class="stat-label text-green-600">Passed</div>
+        </div>
+        <div class="stat-card bg-red-50 border-red-200">
+          <div class="stat-value text-red-700">{{ summary.failed }}</div>
+          <div class="stat-label text-red-600">Failed</div>
+        </div>
+        <div class="stat-card bg-slate-50 border-slate-200">
+          <div class="stat-value text-slate-700">{{ summary.executionTime }}ms</div>
+          <div class="stat-label text-slate-600">Duration</div>
+        </div>
+      </div>
+
+      <!-- Export Results Button -->
+      <div *ngIf="summary" class="flex gap-3 mb-6">
+        <button 
+          (click)="exportResults()"
+          class="btn btn-primary">
+          📥 Export Report
+        </button>
+        <button 
+          (click)="viewResults()"
+          class="btn btn-primary">
+          📊 View Detailed Results
+        </button>
+      </div>
+    </div>
+
+    <!-- Test Scenarios List -->
+    <div class="card">
+      <h2 class="text-xl font-bold text-slate-800 mb-4">Available Test Scenarios</h2>
+      
+      <div *ngIf="scenarios.length === 0" class="text-center py-12 text-slate-500">
+        <p class="text-lg">No test scenarios available</p>
+        <button 
+          routerLink="/scenarios"
+          class="btn btn-primary mt-4">
+          Create Test Scenarios
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div 
+          *ngFor="let scenario of scenarios"
+          class="scenario-card"
+          [class.selected]="selectedScenarios.has(scenario.id)"
+          [class.disabled]="isRunning">
+          
+          <div class="flex items-start gap-4">
+            <input 
+              type="checkbox"
+              [checked]="selectedScenarios.has(scenario.id)"
+              (change)="toggleScenario(scenario.id)"
+              [disabled]="isRunning"
+              class="scenario-checkbox">
+            
+            <div class="flex-grow">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <h3 class="font-semibold text-slate-800">{{ scenario.paymentSystem }} - {{ scenario.api }}</h3>
+                  <p class="text-sm text-slate-600 mt-1">{{ scenario.scenarioDescription }}</p>
+                </div>
+                <button 
+                  (click)="runSingleTest(scenario)"
+                  [disabled]="isRunning"
+                  class="btn btn-sm btn-outline"
+                  title="Run this test only">
+                  ▶️ Run
+                </button>
+              </div>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span class="text-slate-500">Expected:</span>
+                  <span class="ml-2 font-medium text-slate-700">{{ scenario.expectedResponse }}</span>
+                </div>
+                <div>
+                  <span class="text-slate-500">Actual:</span>
+                  <span class="ml-2 font-medium text-slate-700">{{ scenario.actualResponse || 'Not executed' }}</span>
+                </div>
+              </div>
+
+              <!-- Test Result Badge -->
+              <div *ngIf="scenario.actualResponse" class="mt-2">
+                <span 
+                  *ngIf="scenario.expectedResponse === scenario.actualResponse"
+                  class="badge badge-success">
+                  ✓ PASSED
+                </span>
+                <span 
+                  *ngIf="scenario.expectedResponse !== scenario.actualResponse"
+                  class="badge badge-fail">
+                  ✗ FAILED
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

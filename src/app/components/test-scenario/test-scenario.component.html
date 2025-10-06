@@ -1,0 +1,233 @@
+<!-- src/app/components/test-scenario/test-scenario.component.html -->
+<div class="min-h-screen bg-gradient p-6">
+  <div class="max-w-7xl mx-auto">
+    <!-- Form Section -->
+    <div class="card mb-8">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-800 mb-2">Payment System Test Scenarios</h1>
+          <p class="text-slate-600">Manage and track API test scenarios for payment systems</p>
+        </div>
+        <div class="flex gap-3">
+          <input
+            type="file"
+            accept=".json"
+            (change)="importScenarios($event)"
+            #fileInput
+            style="display: none;">
+          <button
+            (click)="fileInput.click()"
+            class="btn btn-secondary">
+            📥 Import
+          </button>
+          <button
+            (click)="exportScenarios()"
+            class="btn btn-secondary">
+            📤 Export
+          </button>
+        </div>
+      </div>
+      
+      <div class="space-y-6">
+        <!-- Payment System & API Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="label">
+              Payment System <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.paymentSystem"
+              [class.error-border]="errors['paymentSystem']"
+              class="input-field"
+              placeholder="e.g., CORE"
+            />
+            <p *ngIf="errors['paymentSystem']" class="error-message">
+              ⚠ {{ errors['paymentSystem'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="label">
+              API <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.api"
+              [class.error-border]="errors['api']"
+              class="input-field"
+              placeholder="e.g., Account History"
+            />
+            <p *ngIf="errors['api']" class="error-message">
+              ⚠ {{ errors['api'] }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario Description -->
+        <div>
+          <label class="label">
+            Scenario Description <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            [(ngModel)]="currentScenario.scenarioDescription"
+            [class.error-border]="errors['scenarioDescription']"
+            rows="3"
+            class="input-field"
+            placeholder="Describe the test scenario..."
+          ></textarea>
+          <p *ngIf="errors['scenarioDescription']" class="error-message">
+            ⚠ {{ errors['scenarioDescription'] }}
+          </p>
+        </div>
+
+        <!-- Expected & Actual Response Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="label">
+              Expected Response <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.expectedResponse"
+              [class.error-border]="errors['expectedResponse']"
+              class="input-field"
+              placeholder="e.g., 00000 - SUCCESS"
+            />
+            <p *ngIf="errors['expectedResponse']" class="error-message">
+              ⚠ {{ errors['expectedResponse'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="label">Actual Response</label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.actualResponse"
+              class="input-field"
+              placeholder="e.g., 00000 - SUCCESS"
+            />
+          </div>
+        </div>
+
+        <!-- Status & Request ID Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="label">Status</label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.status"
+              class="input-field"
+              placeholder="Test execution status"
+            />
+          </div>
+
+          <div>
+            <label class="label">Request ID</label>
+            <input
+              type="text"
+              [(ngModel)]="currentScenario.requestId"
+              class="input-field"
+              placeholder="Unique request identifier"
+            />
+          </div>
+        </div>
+
+        <!-- Sample Request -->
+        <div>
+          <label class="label">Sample Request</label>
+          <textarea
+            [(ngModel)]="currentScenario.sampleRequest"
+            rows="6"
+            class="input-field font-mono text-sm"
+            placeholder="Paste sample JSON request here..."
+          ></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-3">
+          <button
+            (click)="handleSubmit()"
+            class="btn btn-primary"
+          >
+            {{ editingId ? '💾 Update Scenario' : '➕ Add Scenario' }}
+          </button>
+          <button
+            *ngIf="editingId"
+            (click)="handleCancel()"
+            class="btn btn-secondary"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenarios List Section -->
+    <div class="card overflow-hidden">
+      <div class="p-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-xl font-bold text-slate-800">Test Scenarios ({{ scenarios.length }})</h2>
+        <button
+          (click)="navigateToRunner()"
+          [disabled]="scenarios.length === 0"
+          class="btn btn-success"
+        >
+          ▶️ Go to Test Runner
+        </button>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200">
+            <tr>
+              <th class="table-header">#</th>
+              <th class="table-header">Payment System</th>
+              <th class="table-header">API</th>
+              <th class="table-header">Scenario</th>
+              <th class="table-header">Expected</th>
+              <th class="table-header">Actual</th>
+              <th class="table-header">Result</th>
+              <th class="table-header">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr *ngFor="let scenario of scenarios; let i = index" class="hover-row">
+              <td class="table-cell text-slate-600">{{ i + 1 }}</td>
+              <td class="table-cell font-medium text-slate-800">{{ scenario.paymentSystem }}</td>
+              <td class="table-cell text-slate-700">{{ scenario.api }}</td>
+              <td class="table-cell text-slate-700 max-w-xs truncate" [title]="scenario.scenarioDescription">
+                {{ scenario.scenarioDescription }}
+              </td>
+              <td class="table-cell text-slate-700">{{ scenario.expectedResponse }}</td>
+              <td class="table-cell text-slate-700">{{ scenario.actualResponse || '-' }}</td>
+              <td class="table-cell">
+                <span *ngIf="getStatusBadge(scenario.expectedResponse, scenario.actualResponse) === 'pass'" 
+                      class="badge badge-success">PASS</span>
+                <span *ngIf="getStatusBadge(scenario.expectedResponse, scenario.actualResponse) === 'fail'" 
+                      class="badge badge-fail">FAIL</span>
+              </td>
+              <td class="table-cell">
+                <div class="flex gap-2">
+                  <button
+                    (click)="handleEdit(scenario)"
+                    class="icon-btn icon-btn-edit"
+                    title="Edit"
+                  >
+                    ✏️
+                  </button>
+                  <button
+                    (click)="handleDelete(scenario.id)"
+                    class="icon-btn icon-btn-delete"
+                    title="Delete"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>/div>
