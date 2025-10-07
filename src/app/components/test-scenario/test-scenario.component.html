@@ -171,10 +171,10 @@
     <!-- Scenarios List Section -->
     <div class="card overflow-hidden">
       <div class="p-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-        <h2 class="text-xl font-bold text-slate-800">Test Scenarios ({{ scenarios.length }})</h2>
+        <h2 class="text-xl font-bold text-slate-800">Test Scenarios ({{ dataSource.data.length }})</h2>
         <button
           (click)="navigateToRunner()"
-          [disabled]="scenarios.length === 0"
+          [disabled]="dataSource.data.length === 0"
           class="btn btn-success"
         >
           ▶️ Go to Test Runner
@@ -182,56 +182,71 @@
       </div>
       
       <div class="overflow-x-auto">
-        <table class="w-full">
-          <thead class="bg-slate-100 border-b border-slate-200">
-            <tr>
-              <th class="table-header">#</th>
-              <th class="table-header">Payment System</th>
-              <th class="table-header">API</th>
-              <th class="table-header">Scenario</th>
-              <th class="table-header">Expected</th>
-              <th class="table-header">Actual</th>
-              <th class="table-header">Result</th>
-              <th class="table-header">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            <tr *ngFor="let scenario of scenarios; let i = index" class="hover-row">
-              <td class="table-cell text-slate-600">{{ i + 1 }}</td>
-              <td class="table-cell font-medium text-slate-800">{{ scenario.paymentSystem }}</td>
-              <td class="table-cell text-slate-700">{{ scenario.api }}</td>
-              <td class="table-cell text-slate-700 max-w-xs truncate" [title]="scenario.scenarioDescription">
-                {{ scenario.scenarioDescription }}
-              </td>
-              <td class="table-cell text-slate-700">{{ scenario.expectedResponse }}</td>
-              <td class="table-cell text-slate-700">{{ scenario.actualResponse || '-' }}</td>
-              <td class="table-cell">
-                <span *ngIf="getStatusBadge(scenario.expectedResponse, scenario.actualResponse) === 'pass'" 
-                      class="badge badge-success">PASS</span>
-                <span *ngIf="getStatusBadge(scenario.expectedResponse, scenario.actualResponse) === 'fail'" 
-                      class="badge badge-fail">FAIL</span>
-              </td>
-              <td class="table-cell">
-                <div class="flex gap-2">
-                  <button
-                    (click)="handleEdit(scenario)"
-                    class="icon-btn icon-btn-edit"
-                    title="Edit"
-                  >
-                    ✏️
-                  </button>
-                  <button
-                    (click)="handleDelete(scenario.id)"
-                    class="icon-btn icon-btn-delete"
-                    title="Delete"
-                  >
-                    🗑️
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
+        <mat-form-field>
+          <mat-label>Filter</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Mia" #input>
+        </mat-form-field>
+        <table mat-table [dataSource]="dataSource" matSort>
+
+          <ng-container matColumnDef="#">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.id}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Payment System">
+            <th mat-header-cell *matHeaderCellDef>Payment System</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.paymentSystem}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="API">
+            <th mat-header-cell *matHeaderCellDef>API</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.api}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Scenario">
+            <th mat-header-cell *matHeaderCellDef>Scenario</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.scenarioDescription}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Expected">
+            <th mat-header-cell *matHeaderCellDef>Expected</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.expectedResponse}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Actual">
+            <th mat-header-cell *matHeaderCellDef>Actual</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.actualResponse}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Result">
+            <th mat-header-cell *matHeaderCellDef>Result</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.status}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Sample Request">
+            <th mat-header-cell *matHeaderCellDef>Sample Request</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.status}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Request ID">
+            <th mat-header-cell *matHeaderCellDef>Request ID</th>
+            <td mat-cell *matCellDef="let scenario">{{scenario.requestId}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let scenario">{{'A'}}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="4">No data matching the filter "{{'A'}}"</td>
+          </tr>
+
         </table>
+        <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" aria-label="Select page of users"></mat-paginator>
       </div>
     </div>
   </div>
