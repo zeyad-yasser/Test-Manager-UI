@@ -1,4 +1,3 @@
-<!-- src/app/components/test-scenario/test-scenario.component.html -->
 <div class="min-h-screen bg-gradient p-6">
   <div class="max-w-7xl mx-auto">
     <!-- Form Section -->
@@ -11,19 +10,25 @@
         <div class="flex gap-3">
           <input
             type="file"
-            accept=".json"
+            accept=".xls,.xlsx,.xlsm"
             (change)="importScenarios($event)"
             #fileInput
             style="display: none;">
           <button
+            (click)="exportTemplate()"
+            class="btn btn-secondary"
+            title="Download Excel template">
+            📋 Template
+          </button>
+          <button
             (click)="fileInput.click()"
             class="btn btn-secondary">
-            📥 Import
+            📥 Import Excel
           </button>
           <button
             (click)="exportScenarios()"
             class="btn btn-secondary">
-            📤 Export
+            📤 Export JSON
           </button>
         </div>
       </div>
@@ -230,4 +235,4 @@
       </div>
     </div>
   </div>
-</div>/div>
+</div>

@@ -1,4 +1,3 @@
-// src/app/components/test-results/test-results.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';

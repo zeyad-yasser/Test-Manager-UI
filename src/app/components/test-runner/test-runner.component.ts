@@ -1,4 +1,3 @@
-// src/app/components/test-runner/test-runner.component.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -66,6 +65,7 @@ export class TestRunnerComponent {
     }
   ];
 
+  
   selectedScenarios: Set<number> = new Set();
   isRunning = false;
   currentTestIndex = 0;
