@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +8,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { SelectionModel } from '@angular/cdk/collections';
 
 interface TestScenario {
   id: number;
@@ -19,6 +25,9 @@ interface TestScenario {
   actualResponse: string;
   requestId: string;
   sampleRequest: string;
+  isRunning?: boolean;
+  executionTime?: number;
+  testResult?: 'PASS' | 'FAIL' | null;
 }
 
 interface ImportValidationError {
@@ -37,13 +46,27 @@ interface ImportResult {
 @Component({
   selector: 'app-test-scenario',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatInputModule, MatFormFieldModule, MatTableModule, MatSortModule, MatPaginatorModule],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    MatInputModule, 
+    MatFormFieldModule, 
+    MatTableModule, 
+    MatSortModule, 
+    MatPaginatorModule,
+    MatCheckboxModule,
+    MatIconModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    MatChipsModule
+  ],
   templateUrl: './test-scenario.component.html',
   styleUrls: ['./test-scenario.component.css']
 })
-export class TestScenarioComponent {
-  displayedColumns = ['#', 'Payment System', 'API', 'Scenario', 'Expected', 'Actual', 'Result', 'Request ID', 'Sample Request', 'Actions']
+export class TestScenarioComponent implements AfterViewInit {
+  displayedColumns = ['select', 'id', 'paymentSystem', 'api', 'scenarioDescription', 'expectedResponse', 'actualResponse', 'result', 'actions'];
   dataSource: MatTableDataSource<TestScenario> = new MatTableDataSource([] as TestScenario[]);
+  selection = new SelectionModel<TestScenario>(true, []);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -51,6 +74,13 @@ export class TestScenarioComponent {
   currentScenario: TestScenario = this.getEmptyScenario();
   editingId: number | null = null;
   errors: { [key: string]: string } = {};
+  isRunningGroup = false;
+  filterValue = '';
+
+  // Summary statistics
+  totalRun = 0;
+  totalPassed = 0;
+  totalFailed = 0;
 
   constructor(private router: Router) {
     this.dataSource = new MatTableDataSource([
@@ -61,21 +91,26 @@ export class TestScenarioComponent {
         scenarioDescription: 'BALINQ request using Active Retail Account with Balance and no fees parameters',
         expectedResponse: '12015 - Invalid technical data',
         status: '',
-        actualResponse: '12015 - Invalid technical data',
+        actualResponse: '',
         requestId: '',
-        sampleRequest: ''
-      }, {
+        sampleRequest: '',
+        isRunning: false,
+        testResult: 'PASS'
+      },
+      {
         id: 2,
         paymentSystem: 'CORE',
         api: 'Account History',
         scenarioDescription: 'BALINQ request using Active Retail Account with Balance and Zero fees',
         expectedResponse: '00000 - SUCCESS',
         status: '',
-        actualResponse: '00000 - SUCCESS',
+        actualResponse: '',
         requestId: '',
-        sampleRequest: ''
+        sampleRequest: '',
+        isRunning: false,
+        testResult: 'FAIL'
       }
-    ]);
+    ] as TestScenario[]);
   }
 
   ngAfterViewInit() {
@@ -93,14 +128,161 @@ export class TestScenarioComponent {
       status: '',
       actualResponse: '',
       requestId: '',
-      sampleRequest: ''
+      sampleRequest: '',
+      isRunning: false,
+      testResult: null
     };
   }
 
+  // ========== FILTER & SELECTION ==========
+  
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.filterValue = filterValue.trim().toLowerCase();
+    this.dataSource.filter = this.filterValue;
+
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
+
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.dataSource.data.length;
+    return numSelected === numRows;
+  }
+
+  toggleAllRows() {
+    if (this.isAllSelected()) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...this.dataSource.data);
+  }
+
+  selectAllFiltered() {
+    this.selection.clear();
+    const filteredData = this.getFilteredData();
+    this.selection.select(...filteredData);
+  }
+
+  getFilteredData(): TestScenario[] {
+    if (!this.dataSource.filteredData) {
+      return this.dataSource.data;
+    }
+    return this.dataSource.filteredData;
+  }
+
+  checkboxLabel(row?: TestScenario): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.id}`;
+  }
+
+  // ========== TEST EXECUTION ==========
+
+  runSingleTest(scenario: TestScenario): void {
+    if (scenario.isRunning) return;
+
+    scenario.isRunning = true;
+    scenario.testResult = null;
+
+    // Simulate API call - Replace with actual API call
+    setTimeout(() => {
+      const executionTime = Math.floor(Math.random() * 2000) + 500;
+      const success = Math.random() > 0.3;
+
+      scenario.actualResponse = success ? scenario.expectedResponse : '12001 - Error occurred';
+      scenario.requestId = `req-${scenario.id}-${Date.now()}`;
+      scenario.status = success ? 'Completed' : 'Failed';
+      scenario.executionTime = executionTime;
+      scenario.testResult = success ? 'PASS' : 'FAIL';
+      scenario.isRunning = false;
+
+      this.updateStatistics();
+      this.dataSource._updateChangeSubscription();
+    }, 1500);
+  }
+
+  runSelectedTests(): void {
+    const selected = this.selection.selected;
+    
+    if (selected.length === 0) {
+      alert('Please select at least one test scenario to run');
+      return;
+    }
+
+    if (confirm(`Run ${selected.length} selected test(s)?`)) {
+      this.isRunningGroup = true;
+      
+      selected.forEach((scenario, index) => {
+        setTimeout(() => {
+          this.runSingleTest(scenario);
+          
+          if (index === selected.length - 1) {
+            setTimeout(() => {
+              this.isRunningGroup = false;
+              this.showGroupTestSummary(selected);
+            }, 2000);
+          }
+        }, index * 500);
+      });
+    }
+  }
+
+  runFilteredTests(): void {
+    const filtered = this.getFilteredData();
+    
+    if (filtered.length === 0) {
+      alert('No tests match the current filter');
+      return;
+    }
+
+    if (confirm(`Run all ${filtered.length} filtered test(s)?`)) {
+      this.selection.clear();
+      this.selection.select(...filtered);
+      this.runSelectedTests();
+    }
+  }
+
+  showGroupTestSummary(scenarios: TestScenario[]): void {
+    const passed = scenarios.filter(s => s.testResult === 'PASS').length;
+    const failed = scenarios.filter(s => s.testResult === 'FAIL').length;
+    const total = scenarios.length;
+    
+    alert(
+      `Test Execution Complete!\n\n` +
+      `Total: ${total}\n` +
+      `Passed: ${passed}\n` +
+      `Failed: ${failed}\n` +
+      `Success Rate: ${Math.round((passed / total) * 100)}%`
+    );
+  }
+
+  updateStatistics(): void {
+    const allData = this.dataSource.data;
+    this.totalRun = allData.filter(s => s.testResult !== null).length;
+    this.totalPassed = allData.filter(s => s.testResult === 'PASS').length;
+    this.totalFailed = allData.filter(s => s.testResult === 'FAIL').length;
+  }
+
+  clearAllResults(): void {
+    if (confirm('Clear all test results?')) {
+      this.dataSource.data.forEach(scenario => {
+        scenario.actualResponse = '';
+        scenario.status = '';
+        scenario.requestId = '';
+        scenario.testResult = null;
+        scenario.executionTime = undefined;
+      });
+      
+      this.updateStatistics();
+      this.dataSource._updateChangeSubscription();
+    }
+  }
+
+  // ========== FORM MANAGEMENT ==========
 
   validateForm(): boolean {
     this.errors = {};
@@ -121,31 +303,26 @@ export class TestScenarioComponent {
     return Object.keys(this.errors).length === 0;
   }
 
-  onInputChange(field: string, value: string): void {
-    this.currentScenario = { ...this.currentScenario, [field]: value };
-    if (this.errors[field]) {
-      delete this.errors[field];
-    }
-  }
-
   handleSubmit(): void {
     if (!this.validateForm()) return;
 
     if (this.editingId) {
       this.dataSource.data = this.dataSource.data.map(s => 
-        s.id === this.editingId ? { ...this.currentScenario, id: this.editingId } : s
+        s.id === this.editingId ? { ...this.currentScenario, id: this.editingId, isRunning: false, testResult: null } : s
       );
       this.editingId = null;
     } else {
-      const newScenario = {
+      const newScenario: TestScenario = {
         ...this.currentScenario,
-        id: Date.now()
+        id: Date.now(),
+        isRunning: false,
+        testResult: null
       };
       this.dataSource.data = [...this.dataSource.data, newScenario];
     }
+    
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
-
     this.currentScenario = this.getEmptyScenario();
   }
 
@@ -158,6 +335,7 @@ export class TestScenarioComponent {
   handleDelete(id: number): void {
     if (confirm('Are you sure you want to delete this scenario?')) {
       this.dataSource.data = this.dataSource.data.filter(s => s.id !== id);
+      this.updateStatistics();
     }
   }
 
@@ -167,14 +345,7 @@ export class TestScenarioComponent {
     this.errors = {};
   }
 
-  getStatusBadge(expected: string, actual: string): 'pass' | 'fail' | null {
-    if (!actual) return null;
-    return expected === actual ? 'pass' : 'fail';
-  }
-
-  navigateToRunner(): void {
-    this.router.navigate(['/runner']);
-  }
+  // ========== IMPORT/EXPORT ==========
 
   exportScenarios(): void {
     const dataStr = JSON.stringify(this.dataSource.data, null, 2);
@@ -187,14 +358,12 @@ export class TestScenarioComponent {
     URL.revokeObjectURL(url);
   }
 
-  // Excel Import - Main Entry Point
   importScenarios(event: any): void {
     const file = event.target.files[0];
     if (!file) return;
 
     const fileExtension = file.name.split('.').pop()?.toLowerCase();
     
-    // Only accept Excel files
     if (!['xls', 'xlsx', 'xlsm'].includes(fileExtension || '')) {
       alert('Please upload an Excel file (.xls, .xlsx, or .xlsm)');
       event.target.value = '';
@@ -202,8 +371,6 @@ export class TestScenarioComponent {
     }
 
     this.importFromExcel(file);
-    
-    // Reset the file input
     event.target.value = '';
   }
 
@@ -214,14 +381,12 @@ export class TestScenarioComponent {
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: 'array' });
         
-        // Get the first sheet
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
         
-        // Transform Excel to JSON
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
-          raw: false,  // Convert everything to strings
-          defval: ''   // Default value for empty cells
+          raw: false,
+          defval: ''
         });
         
         if (jsonData.length === 0) {
@@ -229,13 +394,8 @@ export class TestScenarioComponent {
           return;
         }
         
-        // Clean up headers (remove trailing/leading spaces from keys)
         const cleanedData = this.normalizeHeaders(jsonData);
-        
-        // Map Excel rows to scenario objects
         const scenarios = this.transformExcelToScenarios(cleanedData);
-        
-        // Validate and import
         const result = this.validateAndImportScenarios(scenarios);
         this.handleImportResult(result);
         
@@ -260,31 +420,17 @@ export class TestScenarioComponent {
 
   private transformExcelToScenarios(jsonData: any[]): any[] {
     return jsonData.map((row: any, index: number) => ({
-      id: Date.now() + index, // Generate unique ID
-      paymentSystem: this.cleanValue(
-        row['Payment System'] || row['paymentSystem'] || row['payment_system'] || ''
-      ),
-      api: this.cleanValue(
-        row['API'] || row['api'] || ''
-      ),
-      scenarioDescription: this.cleanValue(
-        row['Scenario Description'] || row['scenarioDescription'] || row['scenario_description'] || ''
-      ),
-      expectedResponse: this.cleanValue(
-        row['Expected Response'] || row['expectedResponse'] || row['expected_response'] || ''
-      ),
-      status: this.cleanValue(
-        row['Status'] || row['status'] || ''
-      ),
-      actualResponse: this.cleanValue(
-        row['Actual Response'] || row['actualResponse'] || row['actual_response'] || ''
-      ),
-      requestId: this.cleanValue(
-        row['Request ID'] || row['requestId'] || row['request_id'] || ''
-      ),
-      sampleRequest: this.cleanValue(
-        row['Sample Request'] || row['sampleRequest'] || row['sample_request'] || ''
-      )
+      id: Date.now() + index,
+      paymentSystem: this.cleanValue(row['Payment System'] || row['paymentSystem'] || ''),
+      api: this.cleanValue(row['API'] || row['api'] || ''),
+      scenarioDescription: this.cleanValue(row['Scenario Description'] || row['scenarioDescription'] || ''),
+      expectedResponse: this.cleanValue(row['Expected Response'] || row['expectedResponse'] || ''),
+      status: this.cleanValue(row['Status'] || row['status'] || ''),
+      actualResponse: this.cleanValue(row['Actual Response'] || row['actualResponse'] || ''),
+      requestId: this.cleanValue(row['Request ID'] || row['requestId'] || ''),
+      sampleRequest: this.cleanValue(row['Sample Request'] || row['sampleRequest'] || ''),
+      isRunning: false,
+      testResult: null
     }));
   }
 
@@ -298,43 +444,25 @@ export class TestScenarioComponent {
     const validScenarios: TestScenario[] = [];
     
     scenarios.forEach((scenario, index) => {
-      const rowNumber = index + 2; // +2 because Excel rows start at 1 and we have a header
+      const rowNumber = index + 2;
       const rowErrors: ImportValidationError[] = [];
       
-      // Validate required fields
       if (!scenario.paymentSystem || scenario.paymentSystem === '') {
-        rowErrors.push({
-          row: rowNumber,
-          field: 'Payment System',
-          message: 'Payment System is required'
-        });
+        rowErrors.push({ row: rowNumber, field: 'Payment System', message: 'Payment System is required' });
       }
       
       if (!scenario.api || scenario.api === '') {
-        rowErrors.push({
-          row: rowNumber,
-          field: 'API',
-          message: 'API is required'
-        });
+        rowErrors.push({ row: rowNumber, field: 'API', message: 'API is required' });
       }
       
       if (!scenario.scenarioDescription || scenario.scenarioDescription === '') {
-        rowErrors.push({
-          row: rowNumber,
-          field: 'Scenario Description',
-          message: 'Scenario Description is required'
-        });
+        rowErrors.push({ row: rowNumber, field: 'Scenario Description', message: 'Scenario Description is required' });
       }
       
       if (!scenario.expectedResponse || scenario.expectedResponse === '') {
-        rowErrors.push({
-          row: rowNumber,
-          field: 'Expected Response',
-          message: 'Expected Response is required'
-        });
+        rowErrors.push({ row: rowNumber, field: 'Expected Response', message: 'Expected Response is required' });
       }
       
-      // If no errors for this row, add to valid scenarios
       if (rowErrors.length === 0) {
         validScenarios.push(scenario);
       } else {
@@ -352,12 +480,10 @@ export class TestScenarioComponent {
 
   private handleImportResult(result: ImportResult): void {
     if (result.success) {
-      // All scenarios imported successfully
       this.dataSource.data = [...this.dataSource.data, ...result.scenarios];
       [this.dataSource.paginator, this.dataSource.sort] = [this.paginator, this.sort];
       alert(`✅ Successfully imported ${result.imported} scenario(s)`);
     } else if (result.scenarios.length > 0) {
-      // Some scenarios valid, some had errors
       const proceed = confirm(
         `⚠️ Found ${result.errors.length} validation error(s).\n\n` +
         `${result.scenarios.length} valid scenario(s) found.\n\n` +
@@ -368,9 +494,7 @@ export class TestScenarioComponent {
         this.showValidationErrors(result.errors);
       }
       
-      const importValid = confirm(
-        `Import ${result.scenarios.length} valid scenario(s)?`
-      );
+      const importValid = confirm(`Import ${result.scenarios.length} valid scenario(s)?`);
       
       if (importValid) {
         this.dataSource.data = [...this.dataSource.data, ...result.scenarios];
@@ -378,7 +502,6 @@ export class TestScenarioComponent {
         alert(`✅ Imported ${result.scenarios.length} valid scenario(s)`);
       }
     } else {
-      // No valid scenarios
       alert(`❌ Import failed. All ${result.errors.length} scenario(s) have validation errors.`);
       this.showValidationErrors(result.errors);
     }
@@ -386,20 +509,16 @@ export class TestScenarioComponent {
 
   private showValidationErrors(errors: ImportValidationError[]): void {
     const errorMessage = errors
-      .slice(0, 10) // Show first 10 errors
+      .slice(0, 10)
       .map(err => `Row ${err.row}, ${err.field}: ${err.message}`)
       .join('\n');
     
-    const moreErrors = errors.length > 10 ? 
-      `\n\n... and ${errors.length - 10} more error(s)` : '';
+    const moreErrors = errors.length > 10 ? `\n\n... and ${errors.length - 10} more error(s)` : '';
     
     alert(`Validation Errors:\n\n${errorMessage}${moreErrors}`);
-    
-    // Log all errors to console for debugging
     console.table(errors);
   }
 
-  // Export template Excel file for users
   exportTemplate(): void {
     const template = [
       {
@@ -432,7 +551,7 @@ export class TestScenarioComponent {
     worksheet['!cols'] = [
       { wch: 18 }, // Payment System
       { wch: 20 }, // API
-      { wch: 60 }, // Scenario Description
+      { wch: 20 }, // Scenario Description
       { wch: 25 }, // Expected Response
       { wch: 15 }, // Status
       { wch: 25 }, // Actual Response
@@ -443,3 +562,4 @@ export class TestScenarioComponent {
     XLSX.writeFile(workbook, 'test-scenarios-template.xlsx');
   }
 }
+

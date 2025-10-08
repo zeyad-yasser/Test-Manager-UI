@@ -1,11 +1,32 @@
 <div class="min-h-screen bg-gradient p-6">
   <div class="max-w-7xl mx-auto">
+    
+    <!-- Statistics Summary -->
+    <div class="stats-container mb-6">
+      <div class="stat-box">
+        <div class="stat-value">{{ dataSource.data.length }}</div>
+        <div class="stat-label">Total Scenarios</div>
+      </div>
+      <div class="stat-box stat-run">
+        <div class="stat-value">{{ totalRun }}</div>
+        <div class="stat-label">Executed</div>
+      </div>
+      <div class="stat-box stat-pass">
+        <div class="stat-value">{{ totalPassed }}</div>
+        <div class="stat-label">Passed</div>
+      </div>
+      <div class="stat-box stat-fail">
+        <div class="stat-value">{{ totalFailed }}</div>
+        <div class="stat-label">Failed</div>
+      </div>
+    </div>
+
     <!-- Form Section -->
     <div class="card mb-8">
       <div class="flex justify-between items-center mb-6">
         <div>
-          <h1 class="text-3xl font-bold text-slate-800 mb-2">Payment System Test Scenarios</h1>
-          <p class="text-slate-600">Manage and track API test scenarios for payment systems</p>
+          <h1 class="text-3xl font-bold text-slate-800 mb-2">Test Scenario Management</h1>
+          <p class="text-slate-600">Create, import, and execute test scenarios</p>
         </div>
         <div class="flex gap-3">
           <input
@@ -18,7 +39,7 @@
             (click)="exportTemplate()"
             class="btn btn-secondary"
             title="Download Excel template">
-            📋 Template
+            📄 Template
           </button>
           <button
             (click)="fileInput.click()"
@@ -34,220 +55,243 @@
       </div>
       
       <div class="space-y-6">
-        <!-- Payment System & API Row -->
+        <!-- Form Fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="label">
-              Payment System <span class="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.paymentSystem"
-              [class.error-border]="errors['paymentSystem']"
-              class="input-field"
-              placeholder="e.g., CORE"
-            />
-            <p *ngIf="errors['paymentSystem']" class="error-message">
-              ⚠ {{ errors['paymentSystem'] }}
-            </p>
+            <label class="label">Payment System <span class="text-red-500">*</span></label>
+            <input type="text" [(ngModel)]="currentScenario.paymentSystem"
+              [class.error-border]="errors['paymentSystem']" class="input-field" placeholder="e.g., CORE" />
+            <p *ngIf="errors['paymentSystem']" class="error-message">⚠ {{ errors['paymentSystem'] }}</p>
           </div>
 
           <div>
-            <label class="label">
-              API <span class="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.api"
-              [class.error-border]="errors['api']"
-              class="input-field"
-              placeholder="e.g., Account History"
-            />
-            <p *ngIf="errors['api']" class="error-message">
-              ⚠ {{ errors['api'] }}
-            </p>
+            <label class="label">API <span class="text-red-500">*</span></label>
+            <input type="text" [(ngModel)]="currentScenario.api"
+              [class.error-border]="errors['api']" class="input-field" placeholder="e.g., Account History" />
+            <p *ngIf="errors['api']" class="error-message">⚠ {{ errors['api'] }}</p>
           </div>
         </div>
 
-        <!-- Scenario Description -->
         <div>
-          <label class="label">
-            Scenario Description <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            [(ngModel)]="currentScenario.scenarioDescription"
-            [class.error-border]="errors['scenarioDescription']"
-            rows="3"
-            class="input-field"
-            placeholder="Describe the test scenario..."
-          ></textarea>
-          <p *ngIf="errors['scenarioDescription']" class="error-message">
-            ⚠ {{ errors['scenarioDescription'] }}
-          </p>
+          <label class="label">Scenario Description <span class="text-red-500">*</span></label>
+          <textarea [(ngModel)]="currentScenario.scenarioDescription"
+            [class.error-border]="errors['scenarioDescription']" rows="3" class="input-field"
+            placeholder="Describe the test scenario..."></textarea>
+          <p *ngIf="errors['scenarioDescription']" class="error-message">⚠ {{ errors['scenarioDescription'] }}</p>
         </div>
 
-        <!-- Expected & Actual Response Row -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="label">
-              Expected Response <span class="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.expectedResponse"
-              [class.error-border]="errors['expectedResponse']"
-              class="input-field"
-              placeholder="e.g., 00000 - SUCCESS"
-            />
-            <p *ngIf="errors['expectedResponse']" class="error-message">
-              ⚠ {{ errors['expectedResponse'] }}
-            </p>
+            <label class="label">Expected Response <span class="text-red-500">*</span></label>
+            <input type="text" [(ngModel)]="currentScenario.expectedResponse"
+              [class.error-border]="errors['expectedResponse']" class="input-field" placeholder="e.g., 00000 - SUCCESS" />
+            <p *ngIf="errors['expectedResponse']" class="error-message">⚠ {{ errors['expectedResponse'] }}</p>
           </div>
 
           <div>
-            <label class="label">Actual Response</label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.actualResponse"
-              class="input-field"
-              placeholder="e.g., 00000 - SUCCESS"
-            />
+            <label class="label">Sample Request</label>
+            <input type="text" [(ngModel)]="currentScenario.sampleRequest"
+              class="input-field" placeholder="Optional JSON request" />
           </div>
         </div>
 
-        <!-- Status & Request ID Row -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label class="label">Status</label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.status"
-              class="input-field"
-              placeholder="Test execution status"
-            />
-          </div>
-
-          <div>
-            <label class="label">Request ID</label>
-            <input
-              type="text"
-              [(ngModel)]="currentScenario.requestId"
-              class="input-field"
-              placeholder="Unique request identifier"
-            />
-          </div>
-        </div>
-
-        <!-- Sample Request -->
-        <div>
-          <label class="label">Sample Request</label>
-          <textarea
-            [(ngModel)]="currentScenario.sampleRequest"
-            rows="6"
-            class="input-field font-mono text-sm"
-            placeholder="Paste sample JSON request here..."
-          ></textarea>
-        </div>
-
-        <!-- Action Buttons -->
         <div class="flex gap-3">
-          <button
-            (click)="handleSubmit()"
-            class="btn btn-primary"
-          >
+          <button (click)="handleSubmit()" class="btn btn-primary">
             {{ editingId ? '💾 Update Scenario' : '➕ Add Scenario' }}
           </button>
-          <button
-            *ngIf="editingId"
-            (click)="handleCancel()"
-            class="btn btn-secondary"
-          >
-            Cancel
+          <button *ngIf="editingId" (click)="handleCancel()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test Execution Controls -->
+    <div class="card mb-8">
+      <div class="flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex gap-3 items-center">
+          <button (click)="selectAllFiltered()" class="btn btn-secondary" [disabled]="isRunningGroup">
+            ✓ Select All Filtered
+          </button>
+          <button (click)="selection.clear()" class="btn btn-secondary" [disabled]="isRunningGroup">
+            ✗ Clear Selection
+          </button>
+          <span class="text-sm text-slate-600">
+            {{ selection.selected.length }} selected
+          </span>
+        </div>
+        
+        <div class="flex gap-3">
+          <button (click)="runSelectedTests()" class="btn btn-success" 
+            [disabled]="selection.selected.length === 0 || isRunningGroup">
+            <span *ngIf="!isRunningGroup">▶️ Run Selected ({{ selection.selected.length }})</span>
+            <span *ngIf="isRunningGroup">⏳ Running...</span>
+          </button>
+          <button (click)="runFilteredTests()" class="btn btn-primary" [disabled]="isRunningGroup">
+            ▶️ Run All Filtered
+          </button>
+          <button (click)="clearAllResults()" class="btn btn-secondary" [disabled]="isRunningGroup">
+            🗑️ Clear Results
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Scenarios List Section -->
+    <!-- Scenarios Table -->
     <div class="card overflow-hidden">
-      <div class="p-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-        <h2 class="text-xl font-bold text-slate-800">Test Scenarios ({{ dataSource.data.length }})</h2>
-        <button
-          (click)="navigateToRunner()"
-          [disabled]="dataSource.data.length === 0"
-          class="btn btn-success"
-        >
-          ▶️ Go to Test Runner
-        </button>
+      <div class="p-6 bg-slate-50 border-b border-slate-200">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold text-slate-800">Test Scenarios ({{ dataSource.data.length }})</h2>
+          <mat-form-field class="filter-field">
+            <mat-label>Filter scenarios</mat-label>
+            <input matInput (keyup)="applyFilter($event)" placeholder="Search..." #input>
+          </mat-form-field>
+        </div>
       </div>
       
       <div class="overflow-x-auto">
-        <mat-form-field>
-          <mat-label>Filter</mat-label>
-          <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Mia" #input>
-        </mat-form-field>
-        <table mat-table [dataSource]="dataSource" matSort>
+        <table mat-table [dataSource]="dataSource" matSort class="full-width-table">
 
-          <ng-container matColumnDef="#">
-            <th mat-header-cell *matHeaderCellDef>ID</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.id}}</td>
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                            [checked]="selection.hasValue() && isAllSelected()"
+                            [indeterminate]="selection.hasValue() && !isAllSelected()"
+                            [aria-label]="checkboxLabel()">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox (click)="$event.stopPropagation()"
+                            (change)="$event ? selection.toggle(row) : null"
+                            [checked]="selection.isSelected(row)"
+                            [aria-label]="checkboxLabel(row)">
+              </mat-checkbox>
+            </td>
           </ng-container>
 
-          <ng-container matColumnDef="Payment System">
-            <th mat-header-cell *matHeaderCellDef>Payment System</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.paymentSystem}}</td>
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let scenario">{{ scenario.id }}</td>
           </ng-container>
 
-          <ng-container matColumnDef="API">
-            <th mat-header-cell *matHeaderCellDef>API</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.api}}</td>
+          <!-- Payment System Column -->
+          <ng-container matColumnDef="paymentSystem">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Payment System</th>
+            <td mat-cell *matCellDef="let scenario">
+              <span class="font-medium">{{ scenario.paymentSystem }}</span>
+            </td>
           </ng-container>
 
-          <ng-container matColumnDef="Scenario">
-            <th mat-header-cell *matHeaderCellDef>Scenario</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.scenarioDescription}}</td>
+          <!-- API Column -->
+          <ng-container matColumnDef="api">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>API</th>
+            <td mat-cell *matCellDef="let scenario">{{ scenario.api }}</td>
           </ng-container>
 
-          <ng-container matColumnDef="Expected">
-            <th mat-header-cell *matHeaderCellDef>Expected</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.expectedResponse}}</td>
+          <!-- Scenario Description Column -->
+          <ng-container matColumnDef="scenarioDescription">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Scenario Description</th>
+            <td mat-cell *matCellDef="let scenario" class="max-w-md">
+              <div class="truncate" [title]="scenario.scenarioDescription">
+                {{ scenario.scenarioDescription }}
+              </div>
+            </td>
           </ng-container>
 
-          <ng-container matColumnDef="Actual">
-            <th mat-header-cell *matHeaderCellDef>Actual</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.actualResponse}}</td>
+          <!-- Expected Response Column -->
+          <ng-container matColumnDef="expectedResponse">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Expected</th>
+            <td mat-cell *matCellDef="let scenario">
+              <span class="text-sm">{{ scenario.expectedResponse }}</span>
+            </td>
           </ng-container>
 
-          <ng-container matColumnDef="Result">
+          <!-- Actual Response Column -->
+          <ng-container matColumnDef="actualResponse">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual</th>
+            <td mat-cell *matCellDef="let scenario">
+              <div *ngIf="scenario.isRunning" class="flex items-center gap-2">
+                <mat-spinner diameter="20"></mat-spinner>
+                <span class="text-xs text-slate-500">Running...</span>
+              </div>
+              <span *ngIf="!scenario.isRunning && scenario.actualResponse" class="text-sm">
+                {{ scenario.actualResponse }}
+              </span>
+              <span *ngIf="!scenario.isRunning && !scenario.actualResponse" class="text-xs text-slate-400">
+                Not executed
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Result Column -->
+          <ng-container matColumnDef="result">
             <th mat-header-cell *matHeaderCellDef>Result</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.status}}</td>
+            <td mat-cell *matCellDef="let scenario">
+              <mat-chip *ngIf="scenario.testResult === 'PASS'" class="result-chip pass-chip">
+                <mat-icon class="chip-icon">check_circle</mat-icon>
+                PASS
+              </mat-chip>
+              <mat-chip *ngIf="scenario.testResult === 'FAIL'" class="result-chip fail-chip">
+                <mat-icon class="chip-icon">cancel</mat-icon>
+                FAIL
+              </mat-chip>
+              <span *ngIf="scenario.isRunning" class="text-xs text-blue-600">Testing...</span>
+            </td>
           </ng-container>
 
-          <ng-container matColumnDef="Sample Request">
-            <th mat-header-cell *matHeaderCellDef>Sample Request</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.status}}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="Request ID">
-            <th mat-header-cell *matHeaderCellDef>Request ID</th>
-            <td mat-cell *matCellDef="let scenario">{{scenario.requestId}}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="Actions">
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let scenario">{{'A'}}</td>
+            <td mat-cell *matCellDef="let scenario">
+              <div class="flex gap-2">
+                <button mat-icon-button 
+                        color="primary"
+                        (click)="runSingleTest(scenario)"
+                        [disabled]="scenario.isRunning || isRunningGroup"
+                        matTooltip="Run this test">
+                  <mat-icon>▶️</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        color="accent"
+                        (click)="handleEdit(scenario)"
+                        [disabled]="scenario.isRunning || isRunningGroup"
+                        matTooltip="Edit">
+                  <mat-icon >✏️</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        color="warn"
+                        (click)="handleDelete(scenario.id)"
+                        [disabled]="scenario.isRunning || isRunningGroup"
+                        matTooltip="Delete">
+                  <mat-icon>🗑️</mat-icon>
+                </button>
+              </div>
+            </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+              [class.selected-row]="selection.isSelected(row)"></tr>
 
+          <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell" colspan="4">No data matching the filter "{{'A'}}"</td>
+            <td class="mat-cell text-center py-8" [attr.colspan]="displayedColumns.length">
+              <div class="text-slate-400">
+                <mat-icon class="text-6xl mb-2">inbox</mat-icon>
+                <p>No test scenarios found</p>
+                <p class="text-sm">Import scenarios or add them manually</p>
+              </div>
+            </td>
           </tr>
 
         </table>
-        <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" aria-label="Select page of users"></mat-paginator>
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" 
+                       showFirstLastButtons
+                       aria-label="Select page of test scenarios">
+        </mat-paginator>
       </div>
     </div>
   </div>
 </div>
+
+

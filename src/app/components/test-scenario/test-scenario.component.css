@@ -1,3 +1,36 @@
+::ng-deep .mat-mdc-paginator-page-size .mat-mdc-select-value-text {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+/* Common chip style */
+.result-chip {
+
+  color: rgb(255, 255, 255); /* text color */
+}
+
+/* PASS = Green */
+.pass-chip {
+  background-color: #4caf50; /* Material green 500 */
+}
+
+/* FAIL = Red */
+.fail-chip {
+  background-color: #f44336; /* Material red 500 */
+}
+
+/* Icon sizing and alignment */
+.chip-icon {
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+}
+
+
+
 .bg-gradient {
   background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
 }
