@@ -39,17 +39,20 @@
             (click)="exportTemplate()"
             class="btn btn-secondary"
             title="Download Excel template">
-            📄 Template
+            <mat-icon aria-hidden="true">description</mat-icon>
+            <span style="margin-left:8px">Template</span>
           </button>
           <button
             (click)="fileInput.click()"
             class="btn btn-secondary">
-            📥 Import Excel
+            <mat-icon aria-hidden="true">upload_file</mat-icon>
+            <span style="margin-left:8px">Import Excel</span>
           </button>
           <button
             (click)="exportScenarios()"
             class="btn btn-secondary">
-            📤 Export JSON
+            <mat-icon aria-hidden="true">download</mat-icon>
+            <span style="margin-left:8px">Export JSON</span>
           </button>
         </div>
       </div>
@@ -191,8 +194,8 @@
           <!-- Scenario Description Column -->
           <ng-container matColumnDef="scenarioDescription">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Scenario Description</th>
-            <td mat-cell *matCellDef="let scenario" class="max-w-md">
-              <div class="truncate" [title]="scenario.scenarioDescription">
+            <td mat-cell *matCellDef="let scenario" class="description-cell">
+              <div class="description-text" [title]="scenario.scenarioDescription">
                 {{ scenario.scenarioDescription }}
               </div>
             </td>
@@ -227,43 +230,64 @@
           <ng-container matColumnDef="result">
             <th mat-header-cell *matHeaderCellDef>Result</th>
             <td mat-cell *matCellDef="let scenario">
-              <mat-chip *ngIf="scenario.testResult === 'PASS'" class="result-chip pass-chip">
-                <mat-icon class="chip-icon">check_circle</mat-icon>
-                PASS
+              <!-- PASS -->
+              <mat-chip *ngIf="scenario.testResult === 'PASS'" class="result-chip pass-chip" aria-label="Passed">
+                <!-- Inline SVG check icon (ensures it renders even if Material font isn't available) -->
+                <span class="chip-icon-svg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-5-5 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z" />
+                  </svg>
+                </span>
+                <span class="chip-text">PASS</span>
               </mat-chip>
-              <mat-chip *ngIf="scenario.testResult === 'FAIL'" class="result-chip fail-chip">
-                <mat-icon class="chip-icon">cancel</mat-icon>
-                FAIL
+
+              <!-- FAIL -->
+              <mat-chip *ngIf="scenario.testResult === 'FAIL'" class="result-chip fail-chip" aria-label="Failed">
+                <!-- Inline SVG cancel icon -->
+                <span class="chip-icon-svg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z" />
+                  </svg>
+                </span>
+                <span class="chip-text">FAIL</span>
               </mat-chip>
+
+              <!-- Running -->
               <span *ngIf="scenario.isRunning" class="text-xs text-blue-600">Testing...</span>
+
+              <!-- Extra details: execution time and request id (small text) -->
+              <div *ngIf="scenario.testResult && (scenario.executionTime || scenario.requestId)" class="result-details">
+                <small *ngIf="scenario.executionTime">⏱ {{ scenario.executionTime }}ms</small>
+                <small *ngIf="scenario.requestId" title="Request ID"> • {{ scenario.requestId | slice:0:12 }}{{ scenario.requestId?.length > 12 ? '...' : '' }}</small>
+              </div>
             </td>
           </ng-container>
 
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let scenario">
-              <div class="flex gap-2">
-                <button mat-icon-button 
-                        color="primary"
-                        (click)="runSingleTest(scenario)"
-                        [disabled]="scenario.isRunning || isRunningGroup"
-                        matTooltip="Run this test">
-                  <mat-icon>▶️</mat-icon>
+            <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+            <td mat-cell *matCellDef="let scenario" class="actions-col">
+              <div class="flex gap-2 items-center">
+    <button mat-icon-button 
+      color="primary"
+      class="action-icon-button"
+      (click)="runSingleTest(scenario)"
+      [disabled]="scenario.isRunning || isRunningGroup">
+                  <mat-icon>play_arrow</mat-icon>
                 </button>
-                <button mat-icon-button 
-                        color="accent"
-                        (click)="handleEdit(scenario)"
-                        [disabled]="scenario.isRunning || isRunningGroup"
-                        matTooltip="Edit">
-                  <mat-icon >✏️</mat-icon>
+    <button mat-icon-button 
+      color="accent"
+      class="action-icon-button icon-btn-edit"
+      (click)="handleEdit(scenario)"
+      [disabled]="scenario.isRunning || isRunningGroup">
+                  <mat-icon>edit</mat-icon>
                 </button>
-                <button mat-icon-button 
-                        color="warn"
-                        (click)="handleDelete(scenario.id)"
-                        [disabled]="scenario.isRunning || isRunningGroup"
-                        matTooltip="Delete">
-                  <mat-icon>🗑️</mat-icon>
+    <button mat-icon-button 
+      color="warn"
+      class="action-icon-button icon-btn-delete"
+      (click)="handleDelete(scenario.id)"
+      [disabled]="scenario.isRunning || isRunningGroup">
+                  <mat-icon>delete</mat-icon>
                 </button>
               </div>
             </td>

@@ -29,10 +29,79 @@
   vertical-align: middle;
 }
 
+.chip-text {
+  font-weight: 600;
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+/* Inline SVG icon used inside chip for PASS/FAIL to ensure visibility */
+.chip-icon-svg svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.result-details {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  color: #475569;
+  font-size: 0.75rem;
+}
+
 
 
 .bg-gradient {
   background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
+}
+
+/* Top stats summary layout */
+.stats-container {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  background: white;
+  border: 1px solid #e6edf3;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 110px;
+  box-shadow: 0 2px 6px rgba(2,6,23,0.03);
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #475569;
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.stat-box.stat-pass .stat-value {
+  color: #059669; /* green for pass */
+}
+
+.stat-box.stat-fail .stat-value {
+  color: #dc2626; /* red for fail */
+}
+
+.stat-box.stat-run .stat-value {
+  color: #2563eb; /* blue for executed count */
 }
 
 .card {
@@ -180,6 +249,71 @@
   background-color: #fee2e2;
 }
 
+/* Actions column sizing and icon styling */
+.actions-col {
+  /* make column compact and center its contents */
+  width: 120px; /* adjust as needed */
+  max-width: 140px;
+  text-align: center;
+}
+
+.action-icon-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure mat-icon uses the intended size and doesn't inherit large emoji fonts */
+mat-icon {
+  font-size: 20px; /* pick size that fits your UI */
+  line-height: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+/* Column sizing: make select/id/api columns compact to give more room to description */
+.mat-column-select {
+  width: 48px;
+  min-width: 48px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.mat-column-id {
+  width: 80px;
+  min-width: 60px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.mat-column-paymentSystem {
+  width: 120px;
+  min-width: 90px;
+}
+
+.mat-column-api {
+  width: 140px;
+  min-width: 100px;
+}
+
+/* Scenario Description column sizing: prefer more room and expand on larger screens */
+.mat-column-scenarioDescription {
+  min-width: 220px;
+  width: auto;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+@media (min-width: 1024px) {
+  .mat-column-scenarioDescription {
+    min-width: 360px;
+  }
+}
+
 .space-y-6 > * + * {
   margin-top: 1.5rem;
 }
@@ -220,8 +354,23 @@
   white-space: nowrap;
 }
 
+/* Description cell: allow wrapping after a max width to avoid stretching the table */
+.description-cell {
+  /* Allow the description column to take more space and wrap naturally */
+  max-width: 80ch; /* allow longer visible content before wrapping */
+  white-space: normal; /* allow wrapping */
+  word-break: break-word; /* break long words/URLs */
+  overflow-wrap: anywhere;
+}
+
+.description-text {
+  white-space: normal; /* allow text to wrap into multiple lines */
+  overflow-wrap: anywhere;
+  display: block;
+}
+
 .font-mono {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
 .text-sm {

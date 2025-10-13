@@ -419,8 +419,15 @@ export class TestScenarioComponent implements AfterViewInit {
   }
 
   private transformExcelToScenarios(jsonData: any[]): any[] {
+    // Determine next numeric ID after existing numeric IDs in the current data
+    const existingIds = (this.dataSource?.data || [])
+      .map(d => Number(d.id))
+      .filter(n => !isNaN(n) && isFinite(n) && n >= 0);
+    const maxExistingId = existingIds.length ? Math.max(...existingIds) : 0;
+    const startId = maxExistingId + 1;
+
     return jsonData.map((row: any, index: number) => ({
-      id: Date.now() + index,
+      id: startId + index,
       paymentSystem: this.cleanValue(row['Payment System'] || row['paymentSystem'] || ''),
       api: this.cleanValue(row['API'] || row['api'] || ''),
       scenarioDescription: this.cleanValue(row['Scenario Description'] || row['scenarioDescription'] || ''),
@@ -552,11 +559,11 @@ export class TestScenarioComponent implements AfterViewInit {
       { wch: 18 }, // Payment System
       { wch: 20 }, // API
       { wch: 20 }, // Scenario Description
-      { wch: 25 }, // Expected Response
+      { wch: 35 }, // Expected Response
       { wch: 15 }, // Status
-      { wch: 25 }, // Actual Response
+      { wch: 35 }, // Actual Response
       { wch: 35 }, // Request ID
-      { wch: 40 }  // Sample Request
+      //{ wch: 40 }  // Sample Request
     ];
     
     XLSX.writeFile(workbook, 'test-scenarios-template.xlsx');
